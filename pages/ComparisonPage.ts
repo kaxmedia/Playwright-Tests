@@ -28,7 +28,7 @@ export interface ComparisonPageConfig {
   hasRating: boolean;
 
   // Whether a per-card regulator/licence badge is expected.
-  // UK → Gambling Commission, DE → GGL Legal, IT → ADM, GR → ΕΕΕΠ.
+  // UK → Gambling Commission, DE → GGL Legal, IT → ADM.
   // US and any other unregulated badge geos → false.
   hasBadge: boolean;
 
@@ -39,14 +39,14 @@ export interface ComparisonPageConfig {
   // Label text for the "Our Rating" row in the expandable details panel.
   // English-language pages use "Our Rating" — omit this field and the test
   // defaults to that string. Non-English pages with a rating must supply the
-  // localised label, e.g. "Η βαθμολογία μας" for GR.
+  // localised label, e.g. "Notre Évaluation" for CA FR.
   ratingLabel?: string;
 
   // Whether the more-info-table panel is lazy-rendered (only injected into the
   // DOM after the expand toggle is clicked). When true, the hidden-DOM read in
   // T9 will timeout because the element does not exist until interaction.
   // Confirmed lazy on: UK Sports, US Casino, US Sportsbooks, IE Casino,
-  // IE Sports, GR Casino, GR Sports. Eager on: Global Casino, UK Casino.
+  // IE Sports. Eager on: Global Casino, UK Casino.
   // T9 skips these entries — full coverage deferred to PR #9 (requires
   // cookieBanner fixture integration and click-to-expand interaction).
   hasLazyRating?: boolean;
@@ -84,10 +84,14 @@ export interface ComparisonPageConfig {
 // ─────────────────────────────────────────────────────────────────────────────
 // comparisonPages — canonical list of all live comparison pages under test.
 //
-// 28 entries: 13 geo pairs (UK, US, IE, DE, GR, IT, ES, IN, RO, NZ, MX, SE,
-// CA-EN) + CA-FR Casino + CA-FR Sports.
+// 26 entries: 12 geo pairs (UK, US, IE, DE, IT, ES, IN, RO, NZ, MX, SE, CA-EN)
+// + CA-FR Casino + CA-FR Sports.
 // Global Sports does not exist as a standalone comparison page — the site's
 // Betting nav links go directly to geo-specific URLs with no global root.
+//
+// GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
+// (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
+// See git history for the removed GR Casino / GR Sports entries.
 //
 // All URLs verified live via Playwright. hasBadge / hasRating / ageLimit flags
 // verified against live DOM; card count floors are generous minimums that
@@ -198,29 +202,6 @@ export const comparisonPages: ComparisonPageConfig[] = [
     hasRating: false,
     hasBadge: true,
     ageLimit: '18+',
-  },
-  // ── GR ──────────────────────────────────────────────────────────────────────
-  {
-    name: 'GR Casino',
-    url: 'https://www.gambling.com/gr/online-casinos',
-    category: 'casino',
-    expectedCardCountMin: 5,
-    hasRating: true,
-    hasBadge: false,
-    ageLimit: '21+',
-    ratingLabel: 'Η βαθμολογία μας',
-    hasLazyRating: true,
-  },
-  {
-    name: 'GR Sports',
-    url: 'https://www.gambling.com/gr/stoiximatikes-etairies',
-    category: 'sports',
-    expectedCardCountMin: 5,
-    hasRating: true,
-    hasBadge: false,
-    ageLimit: '21+',
-    ratingLabel: 'Η βαθμολογία μας',
-    hasLazyRating: true,
   },
   // ── IT ──────────────────────────────────────────────────────────────────────
   // IT expandable panel shows casino features (jackpot slots, withdrawal time,
@@ -426,7 +407,7 @@ export const comparisonPages: ComparisonPageConfig[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 // ComparisonPage — Page Object for gambling.com operator comparison pages.
 //
-// Covers all geos (Global, UK, US, DE, IE, GR, IT, ES) and both categories
+// Covers all geos (Global, UK, US, DE, IE, IT, ES) and both categories
 // (casino, sports/betting). The HTML template is identical across all 15
 // confirmed URLs;
 // locale differences are data-level (text, currency) not structural.
@@ -439,8 +420,8 @@ export const comparisonPages: ComparisonPageConfig[] = [
 // CTA selector: prefer `a.operator-item__cta_link` inside `.operator-main` when present; otherwise
 // the first card-scoped CTA (CA FR featured rows omit `.operator-main`). Do not rely on locale-specific
 // automation-* classes — they vary by locale:
-//   automation-visit-casino-cta (UK) · automation-jetzt-spielen-cta (DE)
-//   automation-play-now-cta (US) — these would silently fail cross-geo.
+// automation-visit-casino-cta (UK) · automation-jetzt-spielen-cta (DE)
+// automation-play-now-cta (US) — these would silently fail cross-geo.
 // ─────────────────────────────────────────────────────────────────────────────
 export class ComparisonPage {
   readonly page: Page;
@@ -674,7 +655,7 @@ export class ComparisonPage {
   }
 
   // Regulator / licence badge.
-  // Legacy: `div.gambling-comission-logo img` (UK GC, DE GGL, IT ADM, GR ΕΕΕΠ).
+  // Legacy: `div.gambling-comission-logo img` (UK GC, DE GGL, IT ADM).
   // Refresh oplist: geo-flag button with GC overlay (`button.oplist-refresh-geo-flag--gc`).
   // Absent on US / IE / NZ — use hasBadge in ComparisonPageConfig before asserting.
   regulatorBadge(card: Locator): Locator {
