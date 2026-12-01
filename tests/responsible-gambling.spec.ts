@@ -301,7 +301,9 @@ test.describe('Responsible Gambling — ES', () => {
 // The age logo must not change between the two loads (GDCU-9302 comment
 // thread documents `?ipcountry=` as the supported way to test this live,
 // without a VPN).
-for (const geo of ['gr', 'be', 'nl'] as const) {
+// GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
+// (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
+for (const geo of ['be', 'nl'] as const) {
   const expectedAge = footerAgeLogoExpectedAge[geo]!;
   // Any geo whose correct age differs from this one works as the "wrong"
   // override to prove the page doesn't follow it.
