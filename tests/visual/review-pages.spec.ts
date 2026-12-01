@@ -11,7 +11,9 @@ import { dismissAgeGateForGeo } from '../../fixtures/ageGate';
 // do exist (e.g. william-hill renders fine), so this is operator-specific editorial content, not a
 // market-wide gap. If GDC ever publishes a Bet365 NZ review, 'nz' can be re-added here.
 const PROS_CONS_GEOS = ['ie', 'nl'];
-const RATING_GEOS = ['uk', 'ie', 'us', 'gr', 'nl'];
+// GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
+// (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
+const RATING_GEOS = ['uk', 'ie', 'us', 'nl'];
 
 // Clear the geo overlays that otherwise bake into a capture. Order matters: dismiss the age gate
 // FIRST (on gated geos like NL it sits on top of everything else), THEN clear the CookieYes banner.

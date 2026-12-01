@@ -12,8 +12,9 @@ const geos = [
   { geo: 'NL', path: '/nl/online-casinos', currency: 'EUR' },
   { geo: 'AT', path: '/at/online-casinos', currency: 'EUR' },
   { geo: 'IN', path: '/in/online-casinos', currency: 'INR' },
-  { geo: 'GR', path: '/gr/online-casinos', currency: 'EUR' },
   { geo: 'BE', path: '/be/online-casinos', currency: 'EUR' },
+  // GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
+  // (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
 ];
 
 for (const { geo, path } of geos) {

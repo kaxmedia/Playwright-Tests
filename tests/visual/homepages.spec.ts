@@ -17,7 +17,8 @@ const GEOS = [
   { path: '/de',    name: 'de' },
   { path: '/dk',    name: 'dk' },
   { path: '/es',    name: 'es' },
-  { path: '/gr',    name: 'gr' },
+  // GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
+  // (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
   { path: '/ie',    name: 'ie' },
   { path: '/in',    name: 'in' },
   { path: '/is',    name: 'is' },
@@ -69,13 +70,14 @@ async function captureHomepage(geo, { page }, testInfo) {
   // geo/project combinations in this file are unaffected and keep running normally. Needs someone
   // with local repo + artifact access to find the real root cause.
   test.skip(geo.name === 'root', 'Known-unstable across all projects -- see comment above test.skip() call for investigation history.');
-  // 2026-11-04 post-merge re-run: /es + /gr fail 55–65% on chromium-android / webkit-ios
-  // (deterministic across retries). Live pages now render the LHP hero (`div.lhp-hero-shell`,
-  // search, qp list) while committed baselines still bake the pre-LHP masked layout. Masks can't
-  // be widened without a rebaseline (new magenta on actual vs old pixels on expected). Same
-  // house-rule family as root: skip the broken combinations rather than freeze a stale capture.
+  // 2026-11-04 post-merge re-run: /es failed 55–65% on chromium-android / webkit-ios
+  // (deterministic across retries; /gr showed the same failure before its 2026-12-01 removal —
+  // GDCU-9544). Live pages now render the LHP hero (`div.lhp-hero-shell`, search, qp list) while
+  // committed baselines still bake the pre-LHP masked layout. Masks can't be widened without a
+  // rebaseline (new magenta on actual vs old pixels on expected). Same house-rule family as root:
+  // skip the broken combinations rather than freeze a stale capture.
   test.skip(
-    (geo.name === 'es' || geo.name === 'gr') &&
+    geo.name === 'es' &&
       (testInfo.project.name === 'visual-chromium-android' || testInfo.project.name === 'visual-webkit-ios'),
     `/${geo.name} homepage LHP hero redesign vs pre-LHP baselines (55–65% pixel diffs on ${testInfo.project.name}, dashboard 2026-11-04) — not a rendering bug; skip until intentional Linux baseline refresh`,
   );

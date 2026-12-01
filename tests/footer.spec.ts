@@ -327,28 +327,8 @@ const geoVariants = [
       { alt: 'GPWA Approved Portal',                 href: 'https://certify.gpwa.org/verify/gambling.com' },
     ],
   },
-  {
-    // Greece — footer is fully translated into Greek.
-    // All compliance link labels and hrefs use the /gr/ prefix and Greek text.
-    // The age gate here is 21+ (vs 18+ in DE), but that is not tested here.
-    name: 'GR',
-    url: 'https://www.gambling.com/gr/',
-    responsibleGamblingText: 'Υπεύθυνο Παιχνίδι',
-    responsibleGamblingHref: '/gr/ypefthino-paixnidi',
-    termsText: 'Όροι και Προϋποθέσεις',
-    termsHref: '/gr/terms-and-conditions',
-    privacyText: 'Πολιτική απορρήτου και Cookies',
-    privacyHref: '/gr/privacy-policy',
-    copyrightContains: /Grandstand Media Limited/i,
-    // Regulatory logos confirmed in the GR footer — EEEP is the Greek gaming regulator.
-    // Live 2026-11-04: Keoea/kethea.gr was replaced by Eopae (eopae.gr).
-    logos: [
-      { alt: 'Eopae',                href: 'https://eopae.gr/'                                 },
-      { alt: 'EEEP',                 href: 'https://www.gamingcommission.gov.gr/'              },
-      { alt: 'GambleAware',          href: 'https://www.gambleaware.org'                       },
-      { alt: 'GPWA Approved Portal', href: 'https://certify.gpwa.org/verify/gambling.com'      },
-    ],
-  },
+  // GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
+  // (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
 ];
 
 // This loop runs test.describe once for every entry in geoVariants.

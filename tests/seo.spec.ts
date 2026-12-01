@@ -58,7 +58,8 @@ test.describe('SEO — sitemap-index.xml', () => {
       `${BASE_URL}/us/sitemap.xml`,
       `${BASE_URL}/uk/sitemap.xml`,
       `${BASE_URL}/de/sitemap.xml`,
-      `${BASE_URL}/gr/sitemap.xml`,
+      // GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
+      // (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
     ];
     for (const url of required) {
       expect(body, `Missing child sitemap: ${url}`).toContain(`<loc>${url}</loc>`);
@@ -208,12 +209,8 @@ const seoPages = [
     expectedCanonical: `${BASE_URL}/de`,
     expectedLang: 'de-DE',
   },
-  {
-    name: 'GR homepage',
-    url: `${BASE_URL}/gr/`,
-    expectedCanonical: `${BASE_URL}/gr`,
-    expectedLang: 'el-GR',
-  },
+  // GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
+  // (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
   {
     name: 'IE review — bet365',
     url: `${BASE_URL}/ie/online-casinos/reviews/bet365`,
