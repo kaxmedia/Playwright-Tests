@@ -47,9 +47,12 @@ export const ICELAND_NAV_LINK_FLOOR_REASON =
 // ─────────────────────────────────────────────────────────────────────────────
 // geoHomepages — canonical list of all geo homepages under test.
 //
-// 26 entries. All paths and expectedLang values verified against live DOM.
+// 24 entries. All paths and expectedLang values verified against live DOM.
 // expectedLang reflects the server-rendered <html lang> attribute — not the
 // Accept-Language header or browser locale.
+//
+// GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
+// (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
 // ─────────────────────────────────────────────────────────────────────────────
 export const geoHomepages: GeoHomepageConfig[] = [
   { name: 'Global',  path: '/',       expectedLang: 'en'    },
@@ -58,7 +61,6 @@ export const geoHomepages: GeoHomepageConfig[] = [
   { name: 'DE',      path: '/de',     expectedLang: 'de-DE' },
   { name: 'IE',      path: '/ie',     expectedLang: 'en-IE' },
   { name: 'IT',      path: '/it',     expectedLang: 'it-IT' },
-  { name: 'GR',      path: '/gr',     expectedLang: 'el-GR' },
   { name: 'IN',      path: '/in',     expectedLang: 'en-IN' },
   { name: 'RO',      path: '/ro',     expectedLang: 'ro-Ro' },
   { name: 'NZ',      path: '/nz',     expectedLang: 'en-NZ' },
