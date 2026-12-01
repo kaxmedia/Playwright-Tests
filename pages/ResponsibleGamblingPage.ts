@@ -23,7 +23,8 @@ export const responsibleGamblingGeos: Record<string, ResponsibleGamblingGeoConfi
   de: { name: 'DE', path: '/de/verantwortung', urlPattern: /\/de\/verantwortung/, entryPath: '/de' },
   nl: { name: 'NL', path: '/nl/verantwoord-gokken', urlPattern: /\/nl\/verantwoord-gokken/ },
   es: { name: 'ES', path: '/es/juego-responsable', urlPattern: /\/es\/juego-responsable/ },
-  gr: { name: 'GR', path: '/gr/ypefthino-paixnidi', urlPattern: /\/gr\/ypefthino-paixnidi/ },
+  // GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
+  // (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
   // BE added for GDCU-9302 (footer age-logo geo coverage) — shares NL's Dutch-language
   // RG slug, verified live (Nov 2026): https://www.gambling.com/be/verantwoord-gokken
   be: { name: 'BE', path: '/be/verantwoord-gokken', urlPattern: /\/be\/verantwoord-gokken/ },
@@ -31,11 +32,10 @@ export const responsibleGamblingGeos: Record<string, ResponsibleGamblingGeoConfi
 
 /**
  * Expected minimum-age logo per geo, per the Jira ticket's "Correct Age" field
- * (GDCU-9302: GR 21+, BE 21+, NL 24+). Keyed by the digits only, since the live
- * alt text format is inconsistent between geos ("21+" on BE, "+21" on GR/NL).
+ * (GDCU-9302: BE 21+, NL 24+). Keyed by the digits only, since the live
+ * alt text format is inconsistent between geos ("21+" on BE, "+24" on NL).
  */
 export const footerAgeLogoExpectedAge: Partial<Record<string, string>> = {
-  gr: '21',
   be: '21',
   nl: '24',
 };
