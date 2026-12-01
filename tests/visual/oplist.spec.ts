@@ -16,7 +16,8 @@ const GEOS = [
   { path: '/de',    name: 'de' },
   { path: '/dk',    name: 'dk' },
   { path: '/es',    name: 'es' },
-  { path: '/gr',    name: 'gr' },
+  // GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
+  // (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
   { path: '/ie',    name: 'ie' },
   { path: '/in',    name: 'in' },
   { path: '/is',    name: 'is' },
