@@ -18,20 +18,15 @@
 //     change) and reveals an "UPCOMING MATCHES" section with match cards
 //     showing both teams, kickoff time, and 1/X/2 odds buttons, plus a
 //     "More bets" expand link per card
-//   - Right rail: "BET SLIP" with a horizontally-scrollable operator
-//     selector and a "PLACE BETS (0/0)" button that is disabled/inert
-//     until selections are made -- tests should not attempt to actually
-//     place a bet
-//   - Operator roster is business content, not static markup, and churns:
-//     confirmed 2026-11-23 (CI run #2780 / dashboard run #1542, job
-//     137572859441 chrome + job 137572859602 firefox, both failing
-//     identically on `getByText('Betfair')` not found) that Betfair has
-//     been removed from the live roster. Live verification the same day
-//     (manual browse, "Bet Slip" tab -> "Full list") showed the current
-//     roster as: 888sport, BetMGM, BetVictor, Betfred, Betway, Coral,
-//     Grosvenor, Ladbrokes, Lottoland, Paddy Power, Sportingbet,
-//     William Hill, Bet365, Bwin, Partypoker (15 operators, no Betfair).
-//     Don't hardcode the full roster in assertions -- it can change again.
+  //   - Right rail (Dec 2026 sprint): two tabs — "Offers" (default) and
+  //     "Bet Slip". Offers shows claim cards (Paddy Power / bet365 / …).
+  //     Bet Slip still has the operator selector + "PLACE BETS (0/0)".
+  //     Tests that need the slip must click the Bet Slip tab first —
+  //     otherwise betSlipHeading stays hidden and operator names in the
+  //     Offers panel / hidden DOM copies fail toBeVisible (seen Firefox,
+  //     dashboard run #1669).
+  //   - Operator roster is business content, not static markup, and churns:
+  //     Betfair was removed 2026-11-23. Don't hardcode the full roster.
 //   - Bottom: an AI chat input, with "Powered by Claude" / "Data by OpticOdds"
 //     attribution nearby. Copy changed 2026-10-27: the input is now a <textarea>
 //     with placeholder "Type your prompt..." (was "What would you like to ask?"),
@@ -49,6 +44,8 @@ export class BetCreatorPage {
   readonly homeTab: Locator;
   readonly chatTab: Locator;
   readonly builderTab: Locator;
+  readonly offersTab: Locator;
+  readonly betSlipTab: Locator;
   readonly leagueButtons: Locator;
   readonly betSlipHeading: Locator;
   readonly placeBetsButton: Locator;
@@ -63,6 +60,9 @@ export class BetCreatorPage {
     this.homeTab = page.getByRole('button', { name: 'Home' }).first();
     this.chatTab = page.getByRole('button', { name: 'Chat' }).first();
     this.builderTab = page.getByRole('button', { name: 'Builder' }).first();
+    // Right-rail tabs (Offers is the post-sprint default).
+    this.offersTab = page.getByRole('button', { name: /^offers$/i }).or(page.getByRole('tab', { name: /^offers$/i })).first();
+    this.betSlipTab = page.getByRole('button', { name: /^bet slip$/i }).or(page.getByRole('tab', { name: /^bet slip$/i })).first();
     this.leagueButtons = page.getByRole('button', { name: /^(England|Spain|Germany|Italy|France|USA|UEFA)/ });
     this.betSlipHeading = page.getByRole('heading', { name: /bet slip/i }).first();
     this.placeBetsButton = page.getByRole('button', { name: /place bets/i }).first();
@@ -117,7 +117,25 @@ export class BetCreatorPage {
    * hard-failing on something this environment may not reliably have.
    */
   async dynamicContentLoaded(timeout = 25_000): Promise<boolean> {
-    return this.betSlipHeading.isVisible({ timeout }).catch(() => false);
+    // Post-sprint the right rail defaults to Offers, so the Bet Slip heading
+    // may be hidden until its tab is selected. Treat either rail as "loaded".
+    const slipVisible = await this.betSlipHeading.isVisible({ timeout }).catch(() => false);
+    if (slipVisible) {
+      return true;
+    }
+    if (await this.offersTab.isVisible({ timeout: Math.min(timeout, 5_000) }).catch(() => false)) {
+      return true;
+    }
+    return this.betSlipTab.isVisible({ timeout: Math.min(timeout, 5_000) }).catch(() => false);
+  }
+
+  /** Switch the right rail to Bet Slip (Offers is the default after the Dec 2026 sprint). */
+  async openBetSlip(): Promise<void> {
+    if (await this.betSlipHeading.isVisible().catch(() => false)) {
+      return;
+    }
+    await this.betSlipTab.click();
+    await this.betSlipHeading.waitFor({ state: 'visible', timeout: 15_000 });
   }
 
   /** The "UPCOMING MATCHES" section heading shown after selecting a league. */

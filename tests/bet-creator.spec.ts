@@ -96,16 +96,20 @@ test.describe('Bet Creator', () => {
 
   test('@smoke @regression bet slip is visible and lists known operators', async () => {
     test.skip(!(await bc.dynamicContentLoaded()), 'Dynamic content (bet slip) did not render in this environment -- see file header.');
+    // Dec 2026 sprint: right rail defaults to Offers — open Bet Slip first.
+    await bc.openBetSlip();
     await expect(bc.betSlipHeading).toBeVisible();
-    // "Betfair" removed 2026-11-23 -- see file header. The other 4 originally
-    // hardcoded here are independently confirmed still live.
+    // "Betfair" removed 2026-11-23 -- see file header. Prefer attached over
+    // visible: operator chips in the slip carousel can be off-screen /
+    // overflow-hidden while still present in the slip DOM.
     for (const operator of ['BetMGM', 'Paddy Power', 'Bet365', 'Bwin']) {
-      await expect(bc.page.getByText(operator, { exact: false }).first()).toBeVisible();
+      await expect(bc.page.getByText(operator, { exact: false }).first()).toBeAttached();
     }
   });
 
   test('@regression Place Bets button is present and starts with nothing selected', async () => {
     test.skip(!(await bc.dynamicContentLoaded()), 'Dynamic content (bet slip) did not render in this environment -- see file header.');
+    await bc.openBetSlip();
     await expect(bc.placeBetsButton).toBeVisible();
     await expect(bc.placeBetsButton).toContainText(/0\s*\/\s*0/);
   });

@@ -1,27 +1,19 @@
 // ────────────────────────────────────────────────────────────────────────────
 // BetBuilderAI Tests -- gambling.com
 //
-// New product, not previously covered by this suite (confirmed zero mentions
-// of "betbuilderai" or "bet builder" anywhere in tests/ or pages/ as of
-// 2026-10-07). A standalone AI football/NFL predictions and bet-builder
-// product, linked from the main site's "Tools" nav dropdown.
+// Standalone AI football/NFL predictions and bet-builder product, linked from
+// the main site's "Tools" nav dropdown.
 //
-// URL: https://www.gambling.com/betbuilderai/
-// Single global URL -- not geo-prefixed like the main site's comparison pages.
+// URL: https://bet-builder.ai/  (Dec 2026 sprint: spun out from
+// gambling.com/betbuilderai/, which now 301s here). Not geo-prefixed.
 //
-// Confirmed from live page inspection (2026-10-07):
-//   - H1: "AI football predictions and bet builder tips"
-//   - Sport toggle (Football / NFL) is a full page navigation, not a
-//     client-side tab -- NFL lands on a differently-structured page
-//     (Games/Teams tabs, no wc-fix fixture cards), so only a basic
-//     cross-navigation smoke check is included here; NFL would need its
-//     own page object and spec for deeper coverage
-//   - "Community" is a plain nav item. It used to carry a BETA badge; that
-//     badge was removed (seen 2026-10-19). "Accas" is the nav item that
-//     now carries a badge, labelled NEW.
-//   - Fixture cards (div.wc-fix) render team names and a kickoff time;
-//     30 fixtures present on a default load
-//   - "Back to gambling.com" link returns to the bare site origin
+// Confirmed from live page inspection (2026-12-04, post-sprint):
+//   - H1: "Football predictions and …"
+//   - Sport toggle (Football / NFL) navigates; NFL lands on /nfl/
+//   - Section nav: Matches, Predictions, Winners, Squads, Accas (NEW),
+//     Community, Free Bets ("Offers" renamed; "Winners" added)
+//   - Fixture cards (div.wc-fixture) render team names and a kickoff time
+//   - Desktop "Back to gambling.com" nav removed; footer keeps GDC logo
 //
 // CI finding (2026-10-07, run #1516): the dynamic, data-dependent part of
 // this page (league filter pills, fixture list) consistently failed to
@@ -55,7 +47,7 @@ test.describe('BetBuilderAI', () => {
   });
 
   test('@smoke @regression page loads with correct URL and non-empty H1', async ({ page }) => {
-    await expect(page).toHaveURL(/\/betbuilderai\/?$/);
+    await expect(page).toHaveURL(/https:\/\/bet-builder\.ai\/?$/);
     await expect(bb.heading).toBeVisible();
     await expect(bb.heading).not.toBeEmpty();
   });
@@ -67,15 +59,16 @@ test.describe('BetBuilderAI', () => {
 
   test('@regression NFL toggle navigates to the NFL variant', async ({ page }) => {
     await bb.sportToggleNfl.click();
-    await expect(page).toHaveURL(/\/betbuilderai\/nfl\/?/);
+    await expect(page).toHaveURL(/https:\/\/bet-builder\.ai\/nfl\/?/);
     await expect(page.locator('h1').first()).toBeVisible();
   });
 
-  test('@regression section nav exposes Matches, Squads, Predictions, Accas, Community, Offers', async () => {
+  test('@regression section nav exposes Matches, Predictions, Winners, Squads, Accas, Community, Free Bets', async () => {
     const count = await bb.sectionNavLinks.count();
     expect(count).toBeGreaterThanOrEqual(6);
     const texts = (await bb.sectionNavLinks.allTextContents()).map((t) => t.trim());
-    for (const label of ['Matches', 'Squads', 'Predictions', 'Accas', 'Community', 'Offers']) {
+    // "Offers" renamed to "Free Bets"; "Winners" added (Dec 2026 sprint).
+    for (const label of ['Matches', 'Predictions', 'Winners', 'Squads', 'Accas', 'Community', 'Free Bets']) {
       expect(texts.some((t) => t.includes(label)), `expected a nav link containing "${label}"`).toBe(true);
     }
   });
@@ -125,9 +118,10 @@ test.describe('BetBuilderAI', () => {
     await expect(bb.fixtureActionLink(0, /stat pack/i)).toBeAttached();
   });
 
-  test('@smoke @regression Back to gambling.com link returns to the main site', async () => {
-    await expect(bb.backToGamblingComLink).toBeVisible();
-    const href = await bb.backToGamblingComLink.getAttribute('href');
-    expect(href).toMatch(/^https:\/\/www\.gambling\.com\/?$/);
+  test('@smoke @regression Gambling.com footer branding is present', async () => {
+    // Desktop "Back to gambling.com" nav was removed when the product moved to
+    // bet-builder.ai; the footer logo is the remaining GDC affiliation cue.
+    await expect(bb.gamblingComFooterLogo).toBeVisible();
+    await expect(bb.gamblingComFooterLogo).toHaveAttribute('alt', /gambling\.com/i);
   });
 });
