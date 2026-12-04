@@ -1,42 +1,31 @@
 // Page Object for BetBuilderAI -- gambling.com's AI football/NFL predictions
 // and bet-builder product.
 //
-// This is a standalone sub-product, not geo-prefixed like the main site's
-// comparison pages -- one global URL, no /{geo}/ segment.
+// As of the Dec 2026 sprint release, the product lives on its own origin:
+//   https://bet-builder.ai/
+// gambling.com/betbuilderai/ 301s there. NFL: https://bet-builder.ai/nfl/
 //
-// URL: https://www.gambling.com/betbuilderai/
-// NFL variant: https://www.gambling.com/betbuilderai/nfl/ (separate template --
-//   Games/Teams tabs instead of Matches/Squads/Predictions/Community/Offers,
-//   different fixture-list markup. Only a basic cross-navigation check is
-//   covered here; NFL would need its own page object for deeper coverage.
-//
-// Confirmed from live page inspection (2026-10-07):
-//   - H1: "AI football predictions and bet builder tips"
-//   - Title: "BetBuilderAI | Build smarter bets."
+// Confirmed from live page inspection (2026-12-04, post-sprint):
+//   - H1: "Football predictions and …" (was "AI football predictions…")
 //   - Sport toggle: a.nav-sport (Football / NFL) -- NFL is a full page
-//     navigation to /betbuilderai/nfl/, not a client-side tab swap
-//   - Section nav: a.nav-link (Matches / Squads / Predictions / Accas /
-//     Community / Offers). Community used to carry a BETA badge; as of
-//     2026-10-19 it is a plain link. Accas is the item with
-//     a.nav-link-with-badge, labelled NEW.
-//   - League filter pills: button.wc-groups-filter-pill (All, MLS, EPL,
-//     LaLiga, Serie A, Bundes, Ligue 1, Champ, UCL, UEL, Carabao)
+//     navigation to /nfl/, not a client-side tab swap
+//   - Section nav: a.nav-link — Matches, Predictions, Winners, Squads,
+//     Accas (NEW badge), Community, Free Bets. "Offers" was renamed to
+//     "Free Bets" (/free-bets). "Winners" (/winning-predictions) is new.
+//   - League filter pills: button.wc-groups-filter-pill
 //   - Fixture list container: div.wc-groups-fixtures
-//   - Individual fixture: div.wc-fix, containing div.wc-fix-teams >
-//     div.wc-fix-team > div.wc-fix-team-name (two teams per fixture) and
-//     div.wc-fix-meta-time for kickoff time -- confirmed 30 fixtures on a
-//     default load
-//   - Per-fixture action links (a.wc-today-link): "Build your bet",
-//     "Predictions", "Streaks", "H2H", "Raw data", "Stat pack"
-//   - "Back to gambling.com" link: a.nav-gdc-back--desktop, href is the
-//     bare gambling.com origin (not a specific geo)
+//   - Individual fixture: div.wc-fix
+//   - The old "Back to gambling.com" desktop nav link
+//     (a.nav-gdc-back--desktop) was removed when the product spun out to
+//     its own domain. Gambling.com branding remains as footer img.footer-logo-gdc.
 
 import { type Page, type Locator, expect } from '@playwright/test';
 
 export class BetBuilderAIPage {
   readonly page: Page;
 
-  readonly basePath = '/betbuilderai/';
+  /** Absolute origin — product is no longer under gambling.com/betbuilderai/. */
+  readonly basePath = 'https://bet-builder.ai/';
 
   readonly heading: Locator;
   readonly sportToggleFootball: Locator;
@@ -47,21 +36,24 @@ export class BetBuilderAIPage {
   readonly filterPills: Locator;
   readonly fixturesContainer: Locator;
   readonly fixtures: Locator;
-  readonly backToGamblingComLink: Locator;
+  /** Footer Gambling.com mark (replaces the removed desktop "back" nav link). */
+  readonly gamblingComFooterLogo: Locator;
 
   constructor(page: Page) {
     this.page = page;
 
     this.heading = page.locator('h1').first();
-    this.sportToggleFootball = page.locator('a.nav-sport', { hasText: /football/i });
-    this.sportToggleNfl = page.locator('a.nav-sport', { hasText: /nfl/i });
-    this.sectionNavLinks = page.locator('a.nav-link');
-    this.communityNavLink = page.locator('a.nav-link', { hasText: /^community$/i });
-    this.accasNavLink = page.locator('a.nav-link-with-badge', { hasText: /accas/i });
+    // Prefer href-based sport toggles — a mobile drawer duplicates the labels
+    // without hrefs (strict-mode violation on click, seen chrome 2026-12-04).
+    this.sportToggleFootball = page.locator('a.nav-sport[href="/"], a.nav-sport[href="https://bet-builder.ai/"]').first();
+    this.sportToggleNfl = page.locator('a.nav-sport[href="/nfl/"], a.nav-sport[href="https://bet-builder.ai/nfl/"]').first();
+    this.sectionNavLinks = page.locator('.nav-links > a.nav-link');
+    this.communityNavLink = page.locator('.nav-links > a.nav-link', { hasText: /^community$/i });
+    this.accasNavLink = page.locator('.nav-links > a.nav-link-with-badge', { hasText: /accas/i });
     this.filterPills = page.locator('button.wc-groups-filter-pill');
     this.fixturesContainer = page.locator('div.wc-groups-fixtures');
-    this.fixtures = page.locator('div.wc-fix');
-    this.backToGamblingComLink = page.locator('a.nav-gdc-back--desktop');
+    this.fixtures = page.locator('div.wc-fixture');
+    this.gamblingComFooterLogo = page.locator('img.footer-logo-gdc');
   }
 
   async goto(): Promise<void> {
@@ -71,7 +63,7 @@ export class BetBuilderAIPage {
 
   /** Team names for the nth fixture card (0-indexed), e.g. ["Borussia Dortmund", "Werder Bremen"]. */
   async fixtureTeamNames(index: number): Promise<string[]> {
-    const names = this.fixtures.nth(index).locator('div.wc-fix-team-name');
+    const names = this.fixtures.nth(index).locator('div.wc-fixture-team-name');
     return names.allTextContents();
   }
 
