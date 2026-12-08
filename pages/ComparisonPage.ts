@@ -79,6 +79,17 @@ export interface ComparisonPageConfig {
    * must expand before asserting expectedCardCountMin.
    */
   hasOplistPagination?: boolean;
+
+  /**
+   * Set when an editor has intentionally removed the operator list from this page.
+   * The page itself is still live (200, full editorial content) — only the oplist
+   * widget is gone. Without this flag, ComparisonPage.goto()'s wait for the first
+   * card to attach would hang until the test timeout and fail every test in the
+   * suite at beforeEach. When true, the whole oplist suite for this config is
+   * skipped; the page is still covered by the plain HTTP 200 sweep
+   * (registerOplistHttpAudit). Remove this flag if/when the oplist is restored.
+   */
+  oplistRemoved?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -311,6 +322,11 @@ export const comparisonPages: ComparisonPageConfig[] = [
     ageLimit: '18+',
     // NZ sports oplist has no a.operator-review-link on cards (verified May 2026).
     hasReviewLink: false,
+    // Oplist intentionally turned off by an editor (confirmed 2026-12-08 — Slack,
+    // Chloe Christie: "An editor turned off the oplist on it so it's as expected").
+    // Page itself still returns 200 with full editorial content; only the operator
+    // list widget is gone. See `oplistRemoved` doc above.
+    oplistRemoved: true,
   },
   // ── MX ──────────────────────────────────────────────────────────────────────
   // No regulator badge. Casino details panel present but exposes RTP stats,
@@ -698,9 +714,9 @@ export class ComparisonPage {
   // "Casino Games", "Live Casino Games", "Promo Code".
   //
   // Usage:
-  //   await comparisonPage.expandDetails(card);
-  //   const rating = comparisonPage.detailAttributeValue(card, 'Our Rating');
-  //   await expect(rating).toHaveText(/^\d+\.\d+$/);
+  // await comparisonPage.expandDetails(card);
+  // const rating = comparisonPage.detailAttributeValue(card, 'Our Rating');
+  // await expect(rating).toHaveText(/^\d+\.\d+$/);
   detailAttributeValue(card: Locator, labelText: string): Locator {
     const legacy = this.detailsPanel(card)
       .locator('div.attribute')
