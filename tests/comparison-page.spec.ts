@@ -2,6 +2,7 @@ import { test, expect } from '../fixtures/test';
 import { ComparisonPage, comparisonPages } from '../pages/ComparisonPage';
 import { FirstPartyPageGuards, unexpectedPageErrors, unexpectedConsoleErrors } from './helpers/firstPartyPageGuards';
 import { blockVwoExperiments } from './helpers/vwo';
+import { OPLIST_REMOVED_SKIP_REASON } from './helpers/oplistSuite';
 
 // Keep every test in this file out of VWO A/B experiments so operator-card counts
 // are deterministic (control page, not a reduced-card variant). See helpers/vwo.ts.
@@ -15,6 +16,16 @@ test.beforeEach(async ({ page }) => {
 
 for (const config of comparisonPages) {
   test.describe(config.name, () => {
+
+    // Editor has intentionally removed the oplist from this page — skip the whole describe
+    // before we ever call goto(), which would otherwise hang waiting for a card that will
+    // never attach (60s timeout per test). This file parameterises directly over
+    // comparisonPages instead of calling registerOplistGeoSuite (see tests/helpers/oplistSuite.ts,
+    // used by betting-sites.spec.ts / bonus-offers.spec.ts), so it needs its own copy of the
+    // same guard. See ComparisonPageConfig.oplistRemoved / OPLIST_REMOVED_SKIP_REASON.
+    test.beforeEach(() => {
+      test.skip(!!config.oplistRemoved, OPLIST_REMOVED_SKIP_REASON);
+    });
 
     // #925-family: the US Sportsbooks operator list (li.operator-item) does not render for Firefox
     // from the CI datacenter IP — a browser-FINGERPRINT personalization variant, NOT geo IP gating
