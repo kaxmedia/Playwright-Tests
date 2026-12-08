@@ -48,6 +48,14 @@ for (const geo of GEOS) {
       geo.name === 'ie' || geo.name === 'nz' || geo.name === 'pe',
       `/${geo.name} bonus top-card operator lineup rotates between baseline and CI (18–40% pixel diffs, dashboard visual run 1420 / 2026-11-04) — GX-region rotation, not a rendering bug; same family as /at oplist skips`,
     );
+    // 2026-12-08 dashboard run 1686: /uk bonus failed 11–13% across desktop/webkit-ios. Live top
+    // cards (Mega Riches / Mr Vegas) differ from the committed baseline lineup — same GX-region
+    // operator rotation family as /at, /ie, /nz, /pe above. House rule: rotation ⇒ skip, never
+    // rebaseline.
+    test.skip(
+      geo.name === 'uk',
+      '/uk bonus top-card operator lineup rotates between baseline and CI (11–13% pixel diffs, dashboard visual run 1686 / 2026-12-08) — GX-region rotation, not a rendering bug; same family as /at, /ie, /nz, /pe bonus skips',
+    );
         const response = await page.goto(`${geo.path}${BONUS_PATH}`, { waitUntil: 'domcontentloaded' });
     expect(response?.ok()).toBeTruthy();
     await page.waitForLoadState('load');
