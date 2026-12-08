@@ -48,7 +48,7 @@ const DEFAULT_CARD_COUNT_SKIP =
 const BROWSER_FINGERPRINT_CI_SKIP_REASON =
   'CI + Firefox/WebKit only: the operator list (li.operator-item) never renders for these browsers from the CI datacenter IP, so ComparisonPage.goto times out and every test in this describe fails at beforeEach. This is a bot-detection/personalization variant keyed on browser fingerprint — NOT geo IP gating: Chrome in the same CI job loads the list fine, and Firefox/WebKit load it fine from a real/local IP (Firefox verified 2026-08-06; WebKit started failing the same way as of run #1450, 2026-10-05 -- the fingerprint-based blocking evidently expanded to cover it too). Observed on US Sportsbooks (#925). BACKLOG: browser-fingerprint variant of the mapped-region CI-IP personalization work — distinct from the geo card-count reduction above.';
 
-const OPLIST_REMOVED_SKIP_REASON =
+export const OPLIST_REMOVED_SKIP_REASON =
   'Oplist intentionally removed from this page by an editor (confirmed 2026-12-08 — Slack, Chloe Christie: "An editor turned off the oplist on it so it\'s as expected"). The page itself still returns 200 with full editorial content, but ComparisonPage.goto()\'s wait for the first operator card would hang until the test timeout and fail every test in this describe at beforeEach. Page health is still covered by registerOplistHttpAudit. See ComparisonPageConfig.oplistRemoved — remove that flag (and this skip will stop firing) if/when the oplist is restored.';
 
 /**
