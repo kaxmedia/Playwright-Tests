@@ -32,6 +32,10 @@
 //     with placeholder "Type your prompt..." (was "What would you like to ask?"),
 //     under a "What are we betting on today?" line (a <span>, not a heading).
 //     Same on the Home view and the Chat tab, in all 3 browsers.
+//     2026-12-09: the native `placeholder` attribute on this textarea went empty --
+//     "Type your prompt..." is now exposed via `aria-label` instead (confirmed live,
+//     both the hidden and visible duplicate copies). getByPlaceholder() stopped
+//     matching as a result; see chatInput below.
 //   - Responsible-gambling footer: "18+", BeGambleAware, GamStop links
 
 import { type Page, type Locator } from '@playwright/test';
@@ -73,7 +77,12 @@ export class BetCreatorPage {
     // Filtering on :visible is correct regardless of DOM order, unlike assuming
     // which index is visible.
     // Placeholder copy changed 2026-10-27 (see header); the hidden-first duplicate is unchanged.
-    this.chatInput = page.getByPlaceholder(/type your prompt/i).and(page.locator(':visible'));
+    // 2026-12-09: site dropped the native `placeholder` attribute (now empty) in favour of
+    // `aria-label="Type your prompt..."` on the same element -- confirmed live and via CI logs
+    // (getByPlaceholder failed 4/4 attempts, identically, in both the chrome and firefox shards
+    // of run #48240415301 -- not a flake). getByRole() matches on computed accessible name, which
+    // picks up aria-label, so this keeps working regardless of which attribute the site uses.
+    this.chatInput = page.getByRole('textbox', { name: /type your prompt/i }).and(page.locator(':visible'));
     // "Powered by" and "Claude" are sibling spans, so a locator for "Powered by"
     // does not contain the word Claude. One copy of the line is in the layout
     // with zero size; the visible copy sits under the predictions. Target the
