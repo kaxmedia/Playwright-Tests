@@ -36,6 +36,13 @@
 //     "Type your prompt..." is now exposed via `aria-label` instead (confirmed live,
 //     both the hidden and visible duplicate copies). getByPlaceholder() stopped
 //     matching as a result; see chatInput below.
+//     2026-12-10: switching to getByRole('textbox', { name: ... }) exposed a second,
+//     previously-latent issue -- a decorative <input type="text"> sits alongside the
+//     real <textarea> and shares the exact same aria-label="Type your prompt...", so
+//     the role/name locator alone matches 2 elements (strict-mode violation; both pass
+//     :visible since the decorative one is laid out normally and the textarea is only
+//     transparent-text, not hidden). Confirmed via CI job logs, chrome + firefox shards,
+//     run #48525322856. Narrowed to the textarea tag specifically; see chatInput below.
 //   - Responsible-gambling footer: "18+", BeGambleAware, GamStop links
 
 import { type Page, type Locator } from '@playwright/test';
@@ -82,7 +89,13 @@ export class BetCreatorPage {
     // (getByPlaceholder failed 4/4 attempts, identically, in both the chrome and firefox shards
     // of run #48240415301 -- not a flake). getByRole() matches on computed accessible name, which
     // picks up aria-label, so this keeps working regardless of which attribute the site uses.
-    this.chatInput = page.getByRole('textbox', { name: /type your prompt/i }).and(page.locator(':visible'));
+    // 2026-12-10: that role/name locator alone is NOT enough -- it now matches 2 elements
+    // sharing the same aria-label: a decorative <input type="text"> (normal-colored, for
+    // display) and the real <textarea> (absolutely positioned, transparent text) underneath
+    // it. Both pass :visible (text-color transparency isn't layout-hidden), so the combined
+    // locator threw "strict mode violation: ... resolved to 2 elements" in CI (chrome + firefox
+    // shards, run #48525322856). Narrowing to the textarea tag picks out only the real control.
+    this.chatInput = page.getByRole('textbox', { name: /type your prompt/i }).and(page.locator('textarea')).and(page.locator(':visible'));
     // "Powered by" and "Claude" are sibling spans, so a locator for "Powered by"
     // does not contain the word Claude. One copy of the line is in the layout
     // with zero size; the visible copy sits under the predictions. Target the
