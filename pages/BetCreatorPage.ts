@@ -9,41 +9,41 @@
 // URL: https://www.gambling.com/bet-creator/
 //
 // Confirmed from live page inspection (2026-10-07):
-//   - No H1; document.title is "AI Accumulator & Bet Builder | Gambling.com"
-//   - Top tab bar: Home / Chat / Builder (buttons, exact text match --
-//     duplicated in the DOM for desktop/mobile layouts, so locators should
-//     use .first())
-//   - Left rail: a league list (e.g. "England - Premier League",
-//     "Spain - La Liga", ...); clicking a league is client-side (no URL
-//     change) and reveals an "UPCOMING MATCHES" section with match cards
-//     showing both teams, kickoff time, and 1/X/2 odds buttons, plus a
-//     "More bets" expand link per card
-  //   - Right rail (Dec 2026 sprint): two tabs — "Offers" (default) and
-  //     "Bet Slip". Offers shows claim cards (Paddy Power / bet365 / …).
-  //     Bet Slip still has the operator selector + "PLACE BETS (0/0)".
-  //     Tests that need the slip must click the Bet Slip tab first —
-  //     otherwise betSlipHeading stays hidden and operator names in the
-  //     Offers panel / hidden DOM copies fail toBeVisible (seen Firefox,
-  //     dashboard run #1669).
-  //   - Operator roster is business content, not static markup, and churns:
-  //     Betfair was removed 2026-11-23. Don't hardcode the full roster.
-//   - Bottom: an AI chat input, with "Powered by Claude" / "Data by OpticOdds"
-//     attribution nearby. Copy changed 2026-10-27: the input is now a <textarea>
-//     with placeholder "Type your prompt..." (was "What would you like to ask?"),
-//     under a "What are we betting on today?" line (a <span>, not a heading).
-//     Same on the Home view and the Chat tab, in all 3 browsers.
-//     2026-12-09: the native `placeholder` attribute on this textarea went empty --
-//     "Type your prompt..." is now exposed via `aria-label` instead (confirmed live,
-//     both the hidden and visible duplicate copies). getByPlaceholder() stopped
-//     matching as a result; see chatInput below.
-//     2026-12-10: switching to getByRole('textbox', { name: ... }) exposed a second,
-//     previously-latent issue -- a decorative <input type="text"> sits alongside the
-//     real <textarea> and shares the exact same aria-label="Type your prompt...", so
-//     the role/name locator alone matches 2 elements (strict-mode violation; both pass
-//     :visible since the decorative one is laid out normally and the textarea is only
-//     transparent-text, not hidden). Confirmed via CI job logs, chrome + firefox shards,
-//     run #48525322856. Narrowed to the textarea tag specifically; see chatInput below.
-//   - Responsible-gambling footer: "18+", BeGambleAware, GamStop links
+// - No H1; document.title is "AI Accumulator & Bet Builder | Gambling.com"
+// - Top tab bar: Home / Chat / Builder (buttons, exact text match --
+//   duplicated in the DOM for desktop/mobile layouts, so locators should
+//   use .first())
+// - Left rail: a league list (e.g. "England - Premier League",
+//   "Spain - La Liga", ...); clicking a league is client-side (no URL
+//   change) and reveals an "UPCOMING MATCHES" section with match cards
+//   showing both teams, kickoff time, and 1/X/2 odds buttons, plus a
+//   "More bets" expand link per card
+// - Right rail (Dec 2026 sprint): two tabs — "Offers" (default) and
+//   "Bet Slip". Offers shows claim cards (Paddy Power / bet365 / …).
+//   Bet Slip still has the operator selector + "PLACE BETS (0/0)".
+//   Tests that need the slip must click the Bet Slip tab first --
+//   otherwise betSlipHeading stays hidden and operator names in the
+//   Offers panel / hidden DOM copies fail toBeVisible (seen Firefox,
+//   dashboard run #1669).
+// - Operator roster is business content, not static markup, and churns:
+//   Betfair was removed 2026-11-23. Don't hardcode the full roster.
+// - Bottom: an AI chat input, with "Powered by Claude" / "Data by OpticOdds"
+//   attribution nearby. Copy changed 2026-10-27: the input is now a <textarea>
+//   with placeholder "Type your prompt..." (was "What would you like to ask?"),
+//   under a "What are we betting on today?" line (a <span>, not a heading).
+//   Same on the Home view and the Chat tab, in all 3 browsers.
+//   2026-12-09: the native `placeholder` attribute on this textarea went empty --
+//   "Type your prompt..." is now exposed via `aria-label` instead (confirmed live,
+//   both the hidden and visible duplicate copies). getByPlaceholder() stopped
+//   matching as a result; see chatInput below.
+//   2026-12-10: switching to getByRole('textbox', { name: ... }) exposed a second,
+//   previously-latent issue -- a decorative <input type="text"> sits alongside the
+//   real <textarea> and shares the exact same aria-label="Type your prompt...", so
+//   the role/name locator alone matches 2 elements (strict-mode violation; both pass
+//   :visible since the decorative one is laid out normally and the textarea is only
+//   transparent-text, not hidden). Confirmed via CI job logs, chrome + firefox shards,
+//   run #48525322856. Narrowed to the textarea tag specifically; see chatInput below.
+// - Responsible-gambling footer: "18+", BeGambleAware, GamStop links
 
 import { type Page, type Locator } from '@playwright/test';
 
@@ -76,13 +76,19 @@ export class BetCreatorPage {
     this.betSlipTab = page.getByRole('button', { name: /^bet slip$/i }).or(page.getByRole('tab', { name: /^bet slip$/i })).first();
     this.leagueButtons = page.getByRole('button', { name: /^(England|Spain|Germany|Italy|France|USA|UEFA)/ });
     this.betSlipHeading = page.getByRole('heading', { name: /bet slip/i }).first();
-    this.placeBetsButton = page.getByRole('button', { name: /place bets/i }).first();
-    // :visible, not .first() -- confirmed 2026-10-07 (run #1521): unlike
-    // homeTab/chatTab/builderTab above, the FIRST of the 2 duplicated elements here
-    // is the hidden one (offsetParent null) and the SECOND is the genuinely visible
-    // one -- .first() picked the wrong copy and failed with "Received: hidden".
-    // Filtering on :visible is correct regardless of DOM order, unlike assuming
-    // which index is visible.
+    // :visible, not a bare .first() -- confirmed 2026-10-07 (run #1521): of the 2
+    // duplicated elements here, the FIRST in DOM order is the hidden one (offsetParent
+    // null) and the SECOND is the genuinely visible one -- .first() alone picked the
+    // wrong copy and failed with "Received: hidden". That fix was written up in this
+    // comment at the time but never actually applied to the locator below, so the
+    // underlying bug kept recurring -- dashboard-tracked "Place Bets button" failures
+    // since Dec 4th, escalating from flaky (wrong copy picked only sometimes) to
+    // failing on all 3 browsers by Dec 11. Reconfirmed live 2026-12-11: two <button>
+    // elements match role+name, one a real visible-sized button, one collapsed to
+    // 0x0 -- which copy is first in DOM order isn't stable, so filtering on :visible
+    // (not relying on index) is the only reliable fix, consistent with every other
+    // duplicated-DOM locator in this file.
+    this.placeBetsButton = page.getByRole('button', { name: /place bets/i }).and(page.locator(':visible')).first();
     // Placeholder copy changed 2026-10-27 (see header); the hidden-first duplicate is unchanged.
     // 2026-12-09: site dropped the native `placeholder` attribute (now empty) in favour of
     // `aria-label="Type your prompt..."` on the same element -- confirmed live and via CI logs
