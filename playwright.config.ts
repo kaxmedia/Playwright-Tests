@@ -15,6 +15,17 @@ const SHARED_AUTH_SPECS = [
 ];
 const extraIgnore = process.env.SKIP_SHARED_AUTH_SPECS ? SHARED_AUTH_SPECS : [];
 
+// Appended to every project's real User-Agent so gambling.com's analytics can identify and
+// exclude this suite's exit-link traffic (it was skewing conversion-rate models with clicks that
+// never convert -- see Will Rowan / analytics, Dec 2026). Appending (not replacing) keeps the
+// underlying browser UA intact for any UA-sniffing the site does (mobile detection, per-browser
+// rendering), while staying trivially greppable server-side.
+const QA_AUTOMATION_UA_SUFFIX = ' QA-Automation/1.0 (+gdcmedia-playwright-tests)';
+const withQaUa = (device) => ({
+  ...device,
+  userAgent: `${device.userAgent ?? ''}${QA_AUTOMATION_UA_SUFFIX}`,
+});
+
 export default defineConfig({
   testDir: './tests',
   timeout: 60000,
@@ -34,17 +45,17 @@ export default defineConfig({
     {
       name: 'chrome',
       testIgnore: ['**/visual/**', '**/mobile/**', ...extraIgnore],
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...withQaUa(devices['Desktop Chrome']) },
     },
     {
       name: 'firefox',
       testIgnore: ['**/visual/**', '**/mobile/**', '**/ktag/**', ...extraIgnore],
-      use: { ...devices['Desktop Firefox'] },
+      use: { ...withQaUa(devices['Desktop Firefox']) },
     },
     {
       name: 'webkit',
       testIgnore: ['**/visual/**', '**/mobile/**', '**/ktag/**', ...extraIgnore],
-      use: { ...devices['Desktop Safari'] },
+      use: { ...withQaUa(devices['Desktop Safari']) },
     },
     // Mobile functional suite — device emulation per project (WebKit vs Chromium)
     {
@@ -52,7 +63,7 @@ export default defineConfig({
       testMatch: '**/mobile/**/*.spec.ts',
       timeout: 90000,
       use: {
-        ...iphone15Pro,
+        ...withQaUa(iphone15Pro),
         screenshot: 'only-on-failure',
         video: 'off',
         trace: 'on-first-retry',
@@ -63,7 +74,7 @@ export default defineConfig({
       testMatch: '**/mobile/**/*.spec.ts',
       timeout: 90000,
       use: {
-        ...galaxyS25,
+        ...withQaUa(galaxyS25),
         screenshot: 'only-on-failure',
         video: 'off',
         trace: 'on-first-retry',
@@ -74,22 +85,22 @@ export default defineConfig({
     {
       name: 'visual-chromium-desktop',
       testDir: './tests/visual',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...withQaUa(devices['Desktop Chrome']) },
     },
     {
       name: 'visual-webkit-desktop',
       testDir: './tests/visual',
-      use: { ...devices['Desktop Safari'] },
+      use: { ...withQaUa(devices['Desktop Safari']) },
     },
     {
       name: 'visual-chromium-android',
       testDir: './tests/visual',
-      use: { ...devices['Pixel 7'] },
+      use: { ...withQaUa(devices['Pixel 7']) },
     },
     {
       name: 'visual-webkit-ios',
       testDir: './tests/visual',
-      use: { ...devices['iPhone 15'] },
+      use: { ...withQaUa(devices['iPhone 15']) },
     },
   ],
 });
