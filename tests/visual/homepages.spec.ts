@@ -7,7 +7,9 @@ import { dismissComplianceDialogIfShown } from '../../fixtures/complianceDialog'
 // there for why.
 const GEOS = [
   { path: '/at',    name: 'at' },
-  { path: '/au',    name: 'au' },
+  // /au removed -- confirmed live, 2026-12-16 (GDCU-9562, hotfix): GDC discontinued commercial
+  // activities in Australia; /au and /au/* now redirect to the global homepage via a Cloudflare
+  // page rule, so there's no distinct AU homepage left to capture.
   { path: '/be',    name: 'be' },
   { path: '/be/fr', name: 'be-fr' },
   // /br removed -- confirmed live, 2026-09-29: the Brazil homepage is now a genuine "Page Not
