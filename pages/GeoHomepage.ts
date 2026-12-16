@@ -47,12 +47,16 @@ export const ICELAND_NAV_LINK_FLOOR_REASON =
 // ─────────────────────────────────────────────────────────────────────────────
 // geoHomepages — canonical list of all geo homepages under test.
 //
-// 24 entries. All paths and expectedLang values verified against live DOM.
+// 23 entries. All paths and expectedLang values verified against live DOM.
 // expectedLang reflects the server-rendered <html lang> attribute — not the
 // Accept-Language header or browser locale.
 //
 // GR (Greece) removed 2026-12-01: GDC decommissioned the Greek market entirely
 // (GDCU-9544, Highest-priority hotfix) — gambling.com/gr no longer exists.
+//
+// AU (Australia) removed 2026-12-16: GDC discontinued commercial activities in Australia
+// (GDCU-9562, hotfix) — gambling.com/au now redirects to the global homepage (confirmed live:
+// a Cloudflare page rule 301s /au* to https://www.gambling.com/).
 // ─────────────────────────────────────────────────────────────────────────────
 export const geoHomepages: GeoHomepageConfig[] = [
   { name: 'Global',  path: '/',       expectedLang: 'en'    },
@@ -74,7 +78,7 @@ export const geoHomepages: GeoHomepageConfig[] = [
   // BR removed -- confirmed live, 2026-09-29: /br is now a genuine "Page Not Found" 404, the
   // Brazil homepage has been removed from the site entirely.
   { name: 'PE',      path: '/pe',     expectedLang: 'es-PE' },
-  { name: 'AU',      path: '/au',     expectedLang: 'en-AU' },
+  // AU removed -- see the GDCU-9562 note above.
   { name: 'CA-EN',   path: '/ca',     expectedLang: 'en-CA' },
   { name: 'CA-FR',   path: '/ca/fr',  expectedLang: 'fr-CA' },
   { name: 'BE-NL',   path: '/be',     expectedLang: 'nl-BE' },

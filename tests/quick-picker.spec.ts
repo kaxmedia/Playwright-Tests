@@ -13,8 +13,8 @@
 // See pages/QuickPicker.ts for the live-DOM recon notes this suite is built
 // on, including the localisation and structural-variance findings (group
 // labels and pill text are translated per geo; the "Type" group's pill count
-// is data-driven and can be as low as 1, e.g. on /is — and "Where" can also
-// be a single option, e.g. Betting-only on /au).
+// is data-driven and can be as low as 1, e.g. on /is — and "Where" can
+// likewise be data-driven per geo).
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { test, expect } from '../fixtures/test';
@@ -72,7 +72,7 @@ for (const config of geoHomepages) {
     test(`${config.name} — @smoke @regression renders Where, Deposit and Type filter groups`, async () => {
       expect(await qp.groupCount()).toBe(3);
       // Pill counts are data-driven per geo / active combination:
-      //   - Where: usually 3, but can be 1 (e.g. Betting-only /au)
+      //   - Where: usually 3, but can be fewer on some geos
       //   - Deposit: usually 3
       //   - Type: often 1–3 (e.g. single "Recommended" on /us, /is)
       // Assert a floor of >= 1 for every group; never an exact count.

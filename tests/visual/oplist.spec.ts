@@ -6,7 +6,9 @@ import { CLIP_HEIGHTS } from './clip-heights.generated';
 const GEOS = [
   { path: '/',      name: 'root' },
   { path: '/at',    name: 'at' },
-  { path: '/au',    name: 'au' },
+  // /au removed -- confirmed live, 2026-12-16 (GDCU-9562, hotfix): GDC discontinued commercial
+  // activities in Australia; /au and /au/* now redirect to the global homepage, so there's no
+  // operator list to capture either.
   { path: '/be',    name: 'be' },
   { path: '/be/fr', name: 'be-fr' },
   // /br removed -- confirmed live, 2026-09-29: the Brazil homepage is now a genuine "Page Not
