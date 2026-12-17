@@ -178,7 +178,17 @@ export class SlotReviewPage {
     await this.slotLoginSignupBtn.click();
     await auth.signIn(credentials.email, credentials.password);
 
-    await expect(this.slotLoginSignupBtn).toBeHidden({ timeout: 20_000 });
+    const gateHidden = await this.slotLoginSignupBtn
+          .waitFor({ state: 'hidden', timeout: 20_000 })
+          .then(() => true)
+          .catch(() => false);
+        if (!gateHidden) {
+                // Same post-sign-in quirk AuthPage.dismissSignupModalIfOpen works around for #signup-modal:
+                // prod sometimes leaves this gate span mounted after a live embedded sign-in even though the
+                // session cookie is already set, so reload to pick up the authenticated state.
+                await this.page.reload({ waitUntil: 'domcontentloaded' });
+                await expect(this.slotLoginSignupBtn).toBeHidden({ timeout: 10_000 });
+        }
 
     await this.playDemoBtn.scrollIntoViewIfNeeded();
     await this.playDemoBtn.click();
