@@ -174,21 +174,16 @@ export class SlotReviewPage {
     auth: AuthPage,
     credentials: { email: string; password: string }
   ) {
-    await this.slotLoginSignupBtn.scrollIntoViewIfNeeded();
-    await this.slotLoginSignupBtn.click();
-    await auth.signIn(credentials.email, credentials.password);
-
-    const gateHidden = await this.slotLoginSignupBtn
-          .waitFor({ state: 'hidden', timeout: 20_000 })
-          .then(() => true)
-          .catch(() => false);
-        if (!gateHidden) {
-                // Same post-sign-in quirk AuthPage.dismissSignupModalIfOpen works around for #signup-modal:
-                // prod sometimes leaves this gate span mounted after a live embedded sign-in even though the
-                // session cookie is already set, so reload to pick up the authenticated state.
-                await this.page.reload({ waitUntil: 'load' });
-                await expect(this.slotLoginSignupBtn).toBeHidden({ timeout: 10_000 });
-        }
+    // Sign in via the header flow (confirmed reliable elsewhere) rather than this page's own
+        // demo-gate trigger: clicking #slot-login-signup-button to open openLoginSignup() does not
+        // reliably land on a usable #signup-modal sign-in form in this embedded context, so sign-in
+        // here was silently not completing. The gate is rendered from auth state at page load (a
+        // genuinely authenticated fresh load simply omits it, confirmed live), so sign in, then
+        // reload this page to pick up the authenticated render.
+        await auth.signIn(credentials.email, credentials.password);
+        await this.page.reload({ waitUntil: 'load' });
+        await expect(this.slotLoginSignupBtn).toBeHidden({ timeout: 15_000 });
+    
 
     await this.playDemoBtn.scrollIntoViewIfNeeded();
     await this.playDemoBtn.click();
