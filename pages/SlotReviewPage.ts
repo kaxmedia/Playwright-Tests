@@ -186,7 +186,7 @@ export class SlotReviewPage {
                 // Same post-sign-in quirk AuthPage.dismissSignupModalIfOpen works around for #signup-modal:
                 // prod sometimes leaves this gate span mounted after a live embedded sign-in even though the
                 // session cookie is already set, so reload to pick up the authenticated state.
-                await this.page.reload({ waitUntil: 'domcontentloaded' });
+                await this.page.reload({ waitUntil: 'load' });
                 await expect(this.slotLoginSignupBtn).toBeHidden({ timeout: 10_000 });
         }
 
