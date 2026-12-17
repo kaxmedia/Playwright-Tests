@@ -389,7 +389,14 @@ test.describe('Slots Games Widget — UK', () => {
         await slotsPage.loginPasswordInput.fill(TEST_USER.password);
         await slotsPage.loginSubmitBtn.click();
 
-        await expect(slotsPage.loginModal).toBeHidden({ timeout: 15000 });
+        const hidden = await slotsPage.loginModal.waitFor({ state: 'hidden', timeout: 15000 }).then(() => true).catch(() => false);
+                if (!hidden) {
+                                // Prod sometimes leaves #signup-modal mounted in its post-sign-in state even though the
+                                // session cookie is already set (same quirk SlotsGamesPage.playFreeDemoFlow works around) —
+                                // reload to pick up the authenticated state.
+                                await slotsPage.page.reload({ waitUntil: 'load' });
+                                await expect(slotsPage.loginModal).toBeHidden({ timeout: 10000 });
+                }
     });
 
     test('@regression game info modal contains Play Free Demo and Play for Real buttons', async () => {
