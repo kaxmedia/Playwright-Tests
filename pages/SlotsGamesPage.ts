@@ -200,7 +200,16 @@ export class SlotsGamesPage {
         await playFreeBtn.waitFor({ state: 'visible', timeout: 10000 });
         await playFreeBtn.click();
 
-        await expect(this.gameInfoModal).toBeVisible({ timeout: 12000 });
+        const modalShown = await this.gameInfoModal
+                    .waitFor({ state: 'visible', timeout: 6000 })
+                    .then(() => true)
+                    .catch(() => false);
+                if (!modalShown) {
+                                // The click above can land before the widget's JS has (re)attached its handler right
+                                // after a reload (post-login) — a stray click is a no-op, not an error. Retry once.
+                                await playFreeBtn.click();
+                                await expect(this.gameInfoModal).toBeVisible({ timeout: 12000 });
+                }
         await this.page.getByRole('button', { name: /no,? thanks/i }).click({ timeout: 3000 }).catch(() => {});
 
         await expect(this.gameInfoPlayFreeBtn).toBeVisible({ timeout: 12000 });
