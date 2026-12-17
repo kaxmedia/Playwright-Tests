@@ -188,7 +188,14 @@ export class SlotsGamesPage {
         await this.loginPasswordInput.fill(TEST_USER.password);
         await this.loginSubmitBtn.click();
 
-        await expect(this.loginModal).toBeHidden({ timeout: 20000 });
+        const hidden = await this.loginModal.waitFor({ state: 'hidden', timeout: 20000 }).then(() => true).catch(() => false);
+        if (!hidden) {
+            // Prod sometimes leaves #signup-modal mounted in its post-sign-in state here too (same quirk
+            // AuthPage.dismissSignupModalIfOpen works around, which this embedded-form flow bypasses) — the
+            // session cookie is already set, so reload to pick up the authenticated state.
+            await this.page.reload({ waitUntil: 'domcontentloaded' });
+            await expect(this.loginModal).toBeHidden({ timeout: 10000 });
+        }
 
         await playFreeBtn.click();
 
