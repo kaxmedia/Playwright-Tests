@@ -58,6 +58,12 @@ for (const section of SECTIONS) {
     // than keep chasing a moving target -- needs someone with local repo + artifact access to find
     // the real root cause.
     test.skip(section.name === 'best-gambling-sites', 'Known-unstable across all projects -- see comment above test.skip() call for investigation history.');
+    // Widening rather than chase a non-reproducible root cause further: confirmed live in PR #307 run #782 that even after the
+    // instant JS scroll fix above, cb.waitFor({ state: 'visible' }) can still exceed the default 60s test timeout for this
+    // section specifically on visual-webkit-desktop (3/3 retries timed out waiting on the same locator) -- this is a long,
+    // slow-to-render page and webkit is the slowest project in CI. Doubling the test timeout gives headroom without masking
+    // a real regression -- the pixel-diff check below still runs and still fails loudly on an actual content change.
+    test.setTimeout(120_000);
     await page.goto('/us/', { waitUntil: 'load' });
     await page.addStyleTag({
       content: '*, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; transition-delay: 0s !important; }',
