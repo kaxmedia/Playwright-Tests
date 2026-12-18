@@ -65,7 +65,13 @@ for (const section of SECTIONS) {
     const cb = page.locator(
       `div.content-block-with-header-component:has(h2:has-text("${section.heading}"))`
     );
-    await cb.scrollIntoViewIfNeeded();
+    // scrollIntoViewIfNeeded() waits for the element's bounding box to be "stable" across two
+    // frames before resolving -- on this very long page (~8000px to reach this section), lazy-
+    // loaded content further down keeps shifting layout while we scroll, so that stability wait
+    // can loop past the 60s test timeout (confirmed in PR #305 run #781 and PR #306 run #777:
+    // "locator.scrollIntoViewIfNeeded: Test timeout ... element is not stable"). An instant JS
+    // scroll sidesteps Playwright's stability wait entirely.
+    await cb.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
     await cb.waitFor({ state: 'visible' });
     await page.waitForTimeout(500);
     const box = await cb.boundingBox();
