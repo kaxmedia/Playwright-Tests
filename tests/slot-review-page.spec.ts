@@ -23,11 +23,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { test, expect } from '../fixtures/test';
-import { AuthPage } from '../pages/AuthPage';
 import { SlotReviewPage } from '../pages/SlotReviewPage';
 import { TEST_USER } from '../pages/SlotsGamesPage';
 
-// ── Test URLs ────────────────────────────────────────────────────────────────
 
 const PRIMARY_GEO  = 'ie';
 const PRIMARY_SLUG = 'starburst';
@@ -152,12 +150,11 @@ test.describe('Slot review — play demo interaction', () => {
   });
 
   test('@regression post-login play demo loads a playable game iframe @slot-review', async ({ page }) => {
-    const authPage = new AuthPage(page);
     // Cookie banner can block the demo login-gate CTA on first click — other groups
     // don't interact with overlay elements, so they don't dismiss cookies explicitly.
     await page.getByRole('button', { name: /accept all/i }).click({ timeout: 5000 }).catch(() => {});
 
-    await slotPage.playDemoLoggedIn(authPage, {
+    await slotPage.playDemoLoggedIn({
       email: TEST_USER.email,
       password: TEST_USER.password,
     });
