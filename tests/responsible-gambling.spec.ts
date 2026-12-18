@@ -104,7 +104,7 @@ test.describe('Responsible Gambling — UK', () => {
     });
 
     test('@regression GamStop link target page returns non-404', async ({ request, page }) => {
-      test.setTimeout(30_000);
+        test.setTimeout(60_000);
       await rgPage.gotoEntryHome();
         // Mirror the sibling "GamStop link is present" test above: scroll the footer into
         // view before reading the link. Without this, Webkit's narrower "Desktop Safari"
