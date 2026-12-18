@@ -106,6 +106,12 @@ test.describe('Responsible Gambling — UK', () => {
     test('@regression GamStop link target page returns non-404', async ({ request }) => {
       test.setTimeout(30_000);
       await rgPage.gotoEntryHome();
+        // Mirror the sibling "GamStop link is present" test above: scroll the footer into
+        // view before reading the link. Without this, Webkit's narrower "Desktop Safari"
+        // viewport profile left the lazy-rendered footer regulatory link unattached, and the
+        // unbounded getAttribute() wait ate the full 30s test budget before ever reaching the
+        // request.get() call below (Webkit-only failure, recurring since run #1789; Chrome/Firefox unaffected).
+          await page.locator('footer').scrollIntoViewIfNeeded();
       const gamstopLink = rgPage.footerRegulatoryLink('gamstop.co.uk');
       const href = await gamstopLink.getAttribute('href');
       expect(href).toBeTruthy();
