@@ -62,7 +62,7 @@ jobs:
           # Exclude the shared-E2E-account specs from the sharded matrix — they run in the dedicated
           # unsharded `run-shared-auth` job below (parallel shards clobber the shared login session).
           SKIP_SHARED_AUTH_SPECS: '1'
-        run: npx playwright test "${{ inputs.spec_file }}"${{ inputs.grep != '' && format(' --grep "{0}"', inputs.grep) || '' }}${{ inputs.grep == '@regression' && ' --retries=2' || '' }} --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=blob,line
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1280x960x24" npx playwright test "${{ inputs.spec_file }}"${{ inputs.grep != '' && format(' --grep "{0}"', inputs.grep) || '' }}${{ inputs.grep == '@regression' && ' --retries=2' || '' }} --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=blob,line
 
       - name: Upload blob report
         if: always()
