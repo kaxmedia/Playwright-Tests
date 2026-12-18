@@ -260,7 +260,18 @@ export class SlotsGamesPage {
         await this.page.waitForTimeout(800);
         await expect(this.compareButton).toBeVisible({ timeout: 15000 });
         await this.compareButton.click({ force: true });
-        await expect(this.compareModal).toBeVisible({ timeout: 10000 });
+        const modalShown = await this.compareModal
+            .waitFor({ state: 'visible', timeout: 6000 })
+            .then(() => true)
+            .catch(() => false);
+        if (!modalShown) {
+            // Same class of bug as the game-info modal above: a force-click can land before the
+            // widget's JS has attached its click handler, making the click a silent no-op. Retry
+            // once -- confirmed reproducing consistently on Webkit (batch run #3941, re-confirmed
+            // in isolation in run #3947: modal stayed class="... hidden ..." across all 4 attempts).
+            await this.compareButton.click({ force: true });
+            await expect(this.compareModal).toBeVisible({ timeout: 12000 });
+        }
     }
 
     async closeCompareModal(): Promise<void> {
