@@ -362,7 +362,11 @@ export class AuthPage {
         } else {
             await this.page.keyboard.press('Escape');
         }
-        await this.signupModal.waitFor({ state: 'hidden', timeout: 8000 }).catch(() => { });
+        const closed = await this.signupModal.waitFor({ state: 'hidden', timeout: 8000 }).then(() => true).catch(() => false);
+        if (closed) return;
+        // Neither a close click nor Escape dismissed the modal — prod sometimes leaves #signup-modal mounted in its post-sign-in state with no close control that matches, but the session cookie is already set, so reload to pick up the authenticated state (confirmed live: a fresh load when already signed in renders the gate correctly hidden).
+        await this.page.reload({ waitUntil: 'load' });
+        await this.signupModal.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => { });
     }
 
     /** Opens the profile dropdown by clicking the avatar in the nav bar. */

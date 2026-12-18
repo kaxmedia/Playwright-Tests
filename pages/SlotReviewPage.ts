@@ -1,5 +1,4 @@
 import { Page, Locator, expect } from '@playwright/test';
-import type { AuthPage } from './AuthPage';
 
 /**
  * Page Object for the Slot Review & Demo page template on gambling.com.
@@ -57,6 +56,13 @@ export class SlotReviewPage {
 
   /** Visible "Play Demo" CTA inside the login gate (opens signup modal) */
   readonly slotLoginSignupBtn: Locator;
+
+  /** Signup/sign-in modal opened by the demo login gate (same #signup-modal used elsewhere on gambling.com) */
+  readonly loginModal: Locator;
+  /** Email/password sign-in fields inside the modal, shown after "Continue with Email" */
+  readonly loginEmailInput: Locator;
+  readonly loginPasswordInput: Locator;
+  readonly loginSubmitBtn: Locator;
 
   /** The game-demo-oplist section — operator cards below the demo */
   readonly demoCasinoOplist: Locator;
@@ -118,6 +124,10 @@ export class SlotReviewPage {
     this.playDemoBtn       = page.locator('#play-demo-btn').first();
     this.slotLoginGate     = page.locator('#slot-login-signup-button-container');
     this.slotLoginSignupBtn = page.locator('#slot-login-signup-button');
+    this.loginModal         = page.locator('#signup-modal').first();
+    this.loginEmailInput    = this.loginModal.locator('#signin-email');
+    this.loginPasswordInput = this.loginModal.locator('#signin-password');
+    this.loginSubmitBtn     = this.loginModal.locator('button[type="submit"]').filter({ hasText: /^Sign In$/i });
     this.demoCasinoOplist  = page.locator('.game-demo-oplist');
 
     this.metadataValues = page.locator('.item-value');
@@ -166,19 +176,44 @@ export class SlotReviewPage {
     });
   }
 
-  /**
-   * Signs in via the demo login gate, then clicks Play Demo and waits for the
+/**
+   * Signs in via the page's own demo login gate, then clicks Play Demo and waits for the
    * game iframe to load. Credentials are supplied by the calling spec.
+   *
+   * Uses the same self-contained embedded-modal pattern confirmed reliable in CI for
+   * SlotsGamesPage.playFreeDemoFlow() (click the page's own trigger -> #signup-modal
+   * appears -> click "Sign In" then "Continue with Email" inside it -> fill/submit) rather
+   * than AuthPage.signIn(). Ground-truthed from a CI failure screenshot (run #3884): after
+   * AuthPage.signIn() + reload the header still showed "Sign Up" (never authenticated) -
+   * AuthPage's header/openSignInModal() fallback does not reliably complete sign-in in this
+   * embedded context, so this page drives its own modal instead of going through AuthPage.
    */
   async playDemoLoggedIn(
-    auth: AuthPage,
     credentials: { email: string; password: string }
-  ) {
+    ) {
     await this.slotLoginSignupBtn.scrollIntoViewIfNeeded();
     await this.slotLoginSignupBtn.click();
-    await auth.signIn(credentials.email, credentials.password);
 
-    await expect(this.slotLoginSignupBtn).toBeHidden({ timeout: 20_000 });
+    await expect(this.loginModal).toBeVisible({ timeout: 8_000 });
+    await this.loginModal.getByRole('button', { name: /^Sign In$/ }).click();
+    await this.loginModal.getByRole('button', { name: /Continue with Email/i }).click();
+    await expect(this.loginEmailInput).toBeVisible({ timeout: 10_000 });
+    await this.loginEmailInput.fill(credentials.email);
+    await this.loginPasswordInput.fill(credentials.password);
+    await this.loginSubmitBtn.click();
+
+    const hidden = await this.loginModal
+      .waitFor({ state: 'hidden', timeout: 20_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!hidden) {
+      // Same quirk AuthPage.dismissSignupModalIfOpen() works around, which this
+      // embedded-form flow bypasses entirely: prod sometimes leaves #signup-modal mounted
+      // in its post-sign-in state with no close control that matches, but the session
+      // cookie is already set, so reload to pick up the authenticated state.
+      await this.page.reload({ waitUntil: 'load' });
+      await expect(this.slotLoginSignupBtn).toBeHidden({ timeout: 10_000 });
+    }
 
     await this.playDemoBtn.scrollIntoViewIfNeeded();
     await this.playDemoBtn.click();
@@ -187,7 +222,7 @@ export class SlotReviewPage {
       'src',
       /slotslaunch\.com|iframe/,
       { timeout: 20_000 }
-    );
+      );
   }
 
   /**

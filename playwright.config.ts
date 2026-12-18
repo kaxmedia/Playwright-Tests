@@ -12,6 +12,9 @@ const SHARED_AUTH_SPECS = [
   '**/tournaments.spec.ts',
   '**/auth.spec.ts',
   '**/ktag/ktag-udc.spec.ts',
+  '**/rewards.spec.ts',
+  '**/slot-review-page.spec.ts',
+  '**/slots-games-widget.spec.ts',
 ];
 const extraIgnore = process.env.SKIP_SHARED_AUTH_SPECS ? SHARED_AUTH_SPECS : [];
 

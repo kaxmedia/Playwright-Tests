@@ -188,11 +188,28 @@ export class SlotsGamesPage {
         await this.loginPasswordInput.fill(TEST_USER.password);
         await this.loginSubmitBtn.click();
 
-        await expect(this.loginModal).toBeHidden({ timeout: 20000 });
+        const hidden = await this.loginModal.waitFor({ state: 'hidden', timeout: 20000 }).then(() => true).catch(() => false);
+        if (!hidden) {
+            // Prod sometimes leaves #signup-modal mounted in its post-sign-in state here too (same quirk
+            // AuthPage.dismissSignupModalIfOpen works around, which this embedded-form flow bypasses) — the
+            // session cookie is already set, so reload to pick up the authenticated state.
+            await this.page.reload({ waitUntil: 'load' });
+            await expect(this.loginModal).toBeHidden({ timeout: 10000 });
+        }
 
+        await playFreeBtn.waitFor({ state: 'visible', timeout: 10000 });
         await playFreeBtn.click();
 
-        await expect(this.gameInfoModal).toBeVisible({ timeout: 12000 });
+        const modalShown = await this.gameInfoModal
+                    .waitFor({ state: 'visible', timeout: 6000 })
+                    .then(() => true)
+                    .catch(() => false);
+                if (!modalShown) {
+                                // The click above can land before the widget's JS has (re)attached its handler right
+                                // after a reload (post-login) — a stray click is a no-op, not an error. Retry once.
+                                await playFreeBtn.click();
+                                await expect(this.gameInfoModal).toBeVisible({ timeout: 12000 });
+                }
         await this.page.getByRole('button', { name: /no,? thanks/i }).click({ timeout: 3000 }).catch(() => {});
 
         await expect(this.gameInfoPlayFreeBtn).toBeVisible({ timeout: 12000 });

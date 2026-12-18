@@ -111,7 +111,7 @@ jobs:
           HOME: /root
         run: |
           SPEC='${{ inputs.spec_file }}'
-          AUTH_SPECS="tests/profile.spec.ts tests/tournaments.spec.ts tests/auth.spec.ts tests/ktag/ktag-udc.spec.ts"
+          AUTH_SPECS="tests/profile.spec.ts tests/tournaments.spec.ts tests/auth.spec.ts tests/ktag/ktag-udc.spec.ts tests/rewards.spec.ts tests/slot-review-page.spec.ts tests/slots-games-widget.spec.ts"
           TARGETS=""
           for a in $AUTH_SPECS; do
             case "$a" in "$SPEC"*) TARGETS="$TARGETS $a" ;; esac
