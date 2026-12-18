@@ -21,6 +21,13 @@ const HOME_URL = 'https://www.gambling.com';
 
 test.describe('Cookie Banner', () => {
 
+  // Force headed mode for this file only: CookieYes suppresses the GDPR banner when
+  // it detects a headless browser (see file header above), so these assertions need a
+  // real browser window to see the banner at all. Paired with the xvfb-run wrapper on
+  // the CI job's test command (.github/workflows/run-spec.yml) so a virtual display
+    // exists in the container -- a no-op for every other (headless) spec in this suite.
+    test.use({ headless: false });
+
   // ───────────────────────────────────────────────────────────────────────────
   // Test 1: The banner is visible when a user visits for the first time
   //
