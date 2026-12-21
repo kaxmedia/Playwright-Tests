@@ -301,11 +301,10 @@ const geoVariants = [
     privacyText: 'Privacy and Cookies Policy',
     privacyHref: '/uk/privacy-policy',
     copyrightContains: /Grandstand Media Limited/i,
-    // Regulatory logos confirmed in the UK footer — Gamstop and GambleAware are UKGC requirements
+    // Regulatory logos confirmed in the UK footer — Gamstop is a UKGC requirement. GambleAware removed from the live footer as of Dec 2026 — confirmed via a live check (no gambleaware.org logo in the DOM); see run #1797/#1786/etc. in Test History.
     logos: [
       { alt: 'Gamstop',              href: 'https://www.gamstop.co.uk'                       },
       { alt: 'Gamcare',              href: 'http://www.gamcare.org.uk'                        },
-      { alt: 'GambleAware',          href: 'https://www.gambleaware.org'                      },
       { alt: 'GPWA Approved Portal', href: 'https://certify.gpwa.org/verify/gambling.com'     },
     ],
   },
