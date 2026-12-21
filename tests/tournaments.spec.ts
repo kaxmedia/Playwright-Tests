@@ -23,17 +23,16 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { test, expect, type Page } from '../fixtures/test';
-import { AuthPage, SIGN_IN_USER } from '../pages/AuthPage';
+import { AuthPage } from '../pages/AuthPage';
 import { TournamentsPage } from '../pages/TournamentsPage';
+import { acquireSharedAuthLock, signInAsTestUserUnlocked, type AuthLockHandle } from '../fixtures/auth';
 
-// TODO: extract to a shared authenticated test fixture (auth.spec.ts / profile.spec.ts pattern).
+// Uses the shared-account fixture (auth.spec.ts / profile.spec.ts pattern) so a drifted live password still logs in -- a hardcoded single password here caused this suite's 100% login failure since Dec 16.
 async function loginViaUi(page: Page): Promise<AuthPage> {
   const authPage = new AuthPage(page);
   await authPage.goto();
   await page.getByRole('button', { name: /accept all/i }).click({ timeout: 5000 }).catch(() => {});
-  await authPage.signIn(SIGN_IN_USER.email, SIGN_IN_USER.password);
-  await authPage.dismissSignupModalIfOpen();
-  await expect(authPage.profileAvatar).toBeVisible({ timeout: 20_000 });
+  await signInAsTestUserUnlocked(authPage);
   return authPage;
 }
 
@@ -213,11 +212,18 @@ test.describe('Tournaments Page — Authenticated', () => {
   test.setTimeout(120_000);
 
   let tournamentsPage: TournamentsPage;
+  let authLock: AuthLockHandle | undefined;
 
   test.beforeEach(async ({ page }) => {
+    authLock = await acquireSharedAuthLock();
     await loginViaUi(page);
     tournamentsPage = new TournamentsPage(page);
     await tournamentsPage.goto();
+  });
+
+  test.afterEach(() => {
+    authLock?.release();
+    authLock = undefined;
   });
 
   test('@regression authenticated user sees tournament page with play CTA', async () => {
