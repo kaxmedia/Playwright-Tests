@@ -19,6 +19,13 @@ import { test, expect } from '../fixtures/cookieBanner';
 // The URL we test against — banner appears on all gambling.com pages
 const HOME_URL = 'https://www.gambling.com';
 
+// Force headed mode for this file only: CookieYes suppresses the GDPR banner when
+// it detects a headless browser (see file header above), so these assertions need a
+// real browser window to see the banner at all. Paired with the xvfb-run wrapper on
+// the CI job's test command (.github/workflows/run-spec.yml) so a virtual display
+// exists in the container -- a no-op for every other (headless) spec in this suite.
+test.use({ headless: false });
+
 test.describe('Cookie Banner', () => {
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -30,6 +37,15 @@ test.describe('Cookie Banner', () => {
   test('@smoke @regression banner is visible on a fresh visit with no cookies', async ({ page, cookieBanner }) => {
     // Navigate to the homepage — this is a fresh context so no consent cookie exists
     await page.goto(HOME_URL);
+
+      // Hide the geo region-switch prompt: the suite's auto-dismiss handler (fixtures/regionPrompt.ts)
+      // intercepts cookieBanner.banner.waitFor() when WebKit shows this modal in headed mode, eating
+      // into the fixed 10s budget before CookieYes's own banner has rendered (run #3945). CSS-hiding
+      // it here, as search.spec.ts and homepage.spec.ts already do, sidesteps the handler entirely.
+      await page.addStyleTag({
+              content: '[aria-labelledby="region-prompt-modal-heading"] { display: none !important; }',
+      });
+  
 
     // Wait up to 10 seconds for CookieYes to inject the banner into the page
     await cookieBanner.banner.waitFor({ state: 'visible', timeout: 10000 });
@@ -47,6 +63,12 @@ test.describe('Cookie Banner', () => {
     // Navigate to the homepage to trigger the banner
     await page.goto(HOME_URL);
 
+      // Hide the region prompt modal -- see the note in the first test above.
+      await page.addStyleTag({
+              content: '[aria-labelledby="region-prompt-modal-heading"] { display: none !important; }',
+      });
+  
+
     // Wait for the banner to load before checking its contents
     await cookieBanner.banner.waitFor({ state: 'visible', timeout: 10000 });
 
@@ -63,6 +85,12 @@ test.describe('Cookie Banner', () => {
   test('@smoke @regression clicking Accept All dismisses the banner', async ({ page, cookieBanner }) => {
     // Navigate to the homepage — banner will appear immediately
     await page.goto(HOME_URL);
+
+      // Hide the region prompt modal -- see the note in the first test above.
+      await page.addStyleTag({
+              content: '[aria-labelledby="region-prompt-modal-heading"] { display: none !important; }',
+      });
+  
 
     // Wait for the banner to be visible before we interact with it
     await cookieBanner.banner.waitFor({ state: 'visible', timeout: 10000 });
@@ -84,6 +112,12 @@ test.describe('Cookie Banner', () => {
   test('@smoke @regression Cookie Policy link is visible inside the banner', async ({ page, cookieBanner }) => {
     // Navigate to the homepage to trigger the banner
     await page.goto(HOME_URL);
+
+      // Hide the region prompt modal -- see the note in the first test above.
+      await page.addStyleTag({
+              content: '[aria-labelledby="region-prompt-modal-heading"] { display: none !important; }',
+      });
+  
 
     // Wait for the banner to load
     await cookieBanner.banner.waitFor({ state: 'visible', timeout: 10000 });
